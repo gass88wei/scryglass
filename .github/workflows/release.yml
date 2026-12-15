@@ -41,7 +41,7 @@ jobs:
           sha=$(git rev-parse "${GITHUB_REF}^{commit}")
           echo "Release commit: $sha"
           run_id=""
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 120); do
             json=$(gh run list \
               -R "$GITHUB_REPOSITORY" \
               --workflow ci.yml \
@@ -61,7 +61,7 @@ jobs:
               gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$sha" --limit 5
               exit 1
             fi
-            echo "Waiting for CI on $sha (attempt $attempt/60)..."
+            echo "Waiting for CI on $sha (attempt $attempt/120)..."
             sleep 10
           done
           if [ -z "$run_id" ]; then
