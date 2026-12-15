@@ -34,9 +34,9 @@ impl SortKey {
     /// Human-readable label for menu display.
     pub fn label(self) -> &'static str {
         match self {
-            SortKey::Name => "Name",
-            SortKey::DateModified => "Date modified",
-            SortKey::Size => "Size",
+            SortKey::Name => "名称",
+            SortKey::DateModified => "修改日期",
+            SortKey::Size => "大小",
         }
     }
 }
@@ -73,12 +73,12 @@ impl ZoomMode {
     /// Human-readable label for menu display.
     pub fn label(self) -> &'static str {
         match self {
-            ZoomMode::Auto => "Auto",
-            ZoomMode::LockZoomRatio => "Lock Zoom Ratio",
-            ZoomMode::ScaleToWidth => "Scale to Width",
-            ZoomMode::ScaleToHeight => "Scale to Height",
-            ZoomMode::ScaleToFit => "Scale to Fit",
-            ZoomMode::ScaleToFill => "Scale to Fill",
+            ZoomMode::Auto => "自动",
+            ZoomMode::LockZoomRatio => "锁定缩放比例",
+            ZoomMode::ScaleToWidth => "缩放到宽度",
+            ZoomMode::ScaleToHeight => "缩放到高度",
+            ZoomMode::ScaleToFit => "适应窗口",
+            ZoomMode::ScaleToFill => "填满窗口",
         }
     }
 }

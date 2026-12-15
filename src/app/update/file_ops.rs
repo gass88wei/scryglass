@@ -26,7 +26,7 @@ pub(crate) fn file_op_target(
             win,
             shared,
             ToastKind::Info,
-            "Archive entries can't be modified".into(),
+            "压缩包内的条目无法修改".into(),
         ));
     }
     if shared.config.standard.files.read_only {
@@ -34,7 +34,7 @@ pub(crate) fn file_op_target(
             win,
             shared,
             ToastKind::Info,
-            "Read-only mode is on".into(),
+            "只读模式已开启".into(),
         ));
     }
     Ok(win
@@ -88,7 +88,7 @@ pub(crate) fn copy_bitmap(handle: &Handle) -> Result<(), String> {
         ..
     } = handle
     else {
-        return Err("no pixel data available".into());
+        return Err("没有可用的像素数据".into());
     };
     let mut clipboard = arboard::Clipboard::new().map_err(|e| e.to_string())?;
     clipboard
@@ -135,17 +135,17 @@ pub(crate) fn purge_disk_thumb(pipeline: &Pipeline, path: &std::path::Path) -> T
 pub(crate) fn validate_rename(input: &str) -> Result<String, String> {
     let name = input.trim();
     if name.is_empty() {
-        return Err("Name can't be empty".into());
+        return Err("文件名不能为空".into());
     }
     if name.contains(['<', '>', ':', '"', '/', '\\', '|', '?', '*']) {
-        return Err("Name contains invalid characters".into());
+        return Err("文件名包含无效字符".into());
     }
     let supported = std::path::Path::new(name)
         .extension()
         .and_then(|e| e.to_str())
         .is_some_and(crate::config::AppConfig::is_supported_extension);
     if !supported {
-        return Err("Name must keep a supported image extension".into());
+        return Err("文件名必须保留受支持的图片扩展名".into());
     }
     Ok(name.to_string())
 }

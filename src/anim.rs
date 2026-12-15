@@ -70,22 +70,23 @@ impl AnimPlayer {
     }
 
     /// Handle an `AnimMessage`. Messages stale against `current_path` are
-    /// discarded. Returns follow-up work and an allocation to display, if any.
+    /// discarded. Returns follow-up work, an allocation to display if any, and
+    /// whether a tick completed one full loop of the animation.
     pub fn update(
         &mut self,
         msg: AnimMessage,
         current_path: &Path,
-    ) -> (Task<AnimMessage>, Option<(u32, u32)>) {
+    ) -> (Task<AnimMessage>, Option<(u32, u32)>, bool) {
         match msg {
             AnimMessage::FrameAllocated(path, Some(keepalive)) => {
                 if current_path != path {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 }
                 let Some(frames) = self.active_frames() else {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 };
                 let Some(active) = self.active.as_mut() else {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 };
                 // The frame's texture is resident (uploaded off-thread). Store it;
                 // the view reads it via `current_texture`. Return the dimensions so
@@ -93,15 +94,15 @@ impl AnimPlayer {
                 // frame and re-renders on each subsequent one.
                 active.frame_texture = Some(keepalive);
                 active.upload_retry_spent = false;
-                (Task::none(), Some((frames.width, frames.height)))
+                (Task::none(), Some((frames.width, frames.height)), false)
             }
 
             AnimMessage::FrameAllocated(path, None) => {
                 if current_path != path || self.active_frames().is_none() {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 }
                 let Some(active) = self.active.as_mut() else {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 };
                 // A failed FIRST frame has no tick to try again (the tick
                 // subscription needs the very texture that failed), unlike a
@@ -109,12 +110,12 @@ impl AnimPlayer {
                 // once. Stills recover through the store's mint machinery,
                 // which animation frames bypass.
                 if active.frame_texture.is_some() || active.upload_retry_spent {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 }
                 active.upload_retry_spent = true;
                 let (w, h) = active.canvas.size();
                 let handle = Handle::from_rgba(w, h, active.canvas.pixels().to_vec());
-                (upload_frame(handle, path), None)
+                (upload_frame(handle, path), None, false)
             }
 
             AnimMessage::Tick => {
@@ -123,14 +124,14 @@ impl AnimPlayer {
                 // dormant rather than dropping it: it holds its frame position so it
                 // resumes from here the instant any window brings the frames back.
                 let Some(frames) = self.active_frames() else {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 };
                 let Some(active) = self.active.as_mut() else {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 };
                 let frame_count = frames.frames.len();
                 if frame_count <= 1 {
-                    return (Task::none(), None);
+                    return (Task::none(), None, false);
                 }
                 // A re-decode after eviction can come back shorter (the file was
                 // replaced on disk), leaving the dormant index past the end.
@@ -149,6 +150,7 @@ impl AnimPlayer {
                 // Apply disposal, advance, composite.
                 let current_frame = &frames.frames[active.frame_index];
                 active.canvas.apply_disposal(current_frame);
+                let completed_loop = active.frame_index + 1 == frame_count;
                 active.frame_index = (active.frame_index + 1) % frame_count;
                 let next_frame = &frames.frames[active.frame_index];
                 active.canvas.composite_frame(next_frame);
@@ -169,7 +171,7 @@ impl AnimPlayer {
                     // First frame, or a re-decode that changed dimensions.
                     upload_frame(handle, current_path.to_path_buf())
                 };
-                (task, None)
+                (task, None, completed_loop)
             }
         }
     }

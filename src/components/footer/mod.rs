@@ -12,6 +12,7 @@ pub(crate) fn view<'a>(
     zoom: &str,
     position: &str,
     loading: Option<Duration>,
+    playing: bool,
 ) -> Element<'a, Message> {
-    view::footer(dimensions, file_size, zoom, position, loading)
+    view::footer(dimensions, file_size, zoom, position, loading, playing)
 }

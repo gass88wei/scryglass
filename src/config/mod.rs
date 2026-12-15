@@ -64,6 +64,8 @@ pub struct StandardConfig {
     pub files: FilesConfig,
     pub video: VideoConfig,
     pub chrome: ChromeConfig,
+    /// Slideshow playback (interval, random order, loop).
+    pub slideshow: SlideshowConfig,
 }
 
 /// The file-only settings.
@@ -199,6 +201,30 @@ impl Default for ChromeConfig {
             slider: true,
             footer: true,
             info: false,
+        }
+    }
+}
+
+/// Slideshow playback. In-app configurable.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SlideshowConfig {
+    /// Seconds each still image (and any error/fallback) stays on screen.
+    /// Clamped to 1-60. Animated images and videos advance after one play-through.
+    pub interval_secs: u64,
+    /// Play in shuffled rounds without repeats.
+    pub random: bool,
+    /// Wrap around after the last image of a round; false stops playback there.
+    #[serde(rename = "loop")]
+    pub looping: bool,
+}
+
+impl Default for SlideshowConfig {
+    fn default() -> Self {
+        Self {
+            interval_secs: 5,
+            random: false,
+            looping: true,
         }
     }
 }
@@ -547,6 +573,11 @@ mod tests {
                     slider: false,
                     footer: true,
                     info: true,
+                },
+                slideshow: SlideshowConfig {
+                    interval_secs: 7,
+                    random: true,
+                    looping: false,
                 },
             },
             advanced: AdvancedConfig {

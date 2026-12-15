@@ -5,7 +5,7 @@ use iced::widget::{button, column, container, mouse_area, row, rule, text, toggl
 use iced::{Alignment, Element, Length, Padding};
 
 use crate::app::{Message, OpenMessage, SettingsMessage, ToolbarMessage, ViewerMessage};
-use crate::config::{SortKey, ZoomMode};
+use crate::config::{SlideshowConfig, SortKey, ZoomMode};
 use crate::ui::{icons, theme};
 
 /// Layout visibility state passed into dropdown rendering.
@@ -25,6 +25,7 @@ pub enum OpenMenu {
     Zoom,
     Sort,
     Layout,
+    Playback,
 }
 
 /// Render just the menu bar row (always visible at the top).
@@ -42,24 +43,29 @@ pub fn menu_bar<'a>(open_menu: Option<OpenMenu>) -> Element<'a, Message> {
 
     let bar = row![
         tab(
-            "File",
+            "文件",
             OpenMenu::File,
             Message::Toolbar(ToolbarMessage::ToggleFileMenu),
         ),
         tab(
-            "Zoom",
+            "缩放",
             OpenMenu::Zoom,
             Message::Toolbar(ToolbarMessage::ToggleZoomMenu),
         ),
         tab(
-            "Sort",
+            "排序",
             OpenMenu::Sort,
             Message::Toolbar(ToolbarMessage::ToggleSortMenu),
         ),
         tab(
-            "Layout",
+            "布局",
             OpenMenu::Layout,
             Message::Toolbar(ToolbarMessage::ToggleLayoutMenu),
+        ),
+        tab(
+            "播放",
+            OpenMenu::Playback,
+            Message::Toolbar(ToolbarMessage::TogglePlaybackMenu),
         ),
     ]
     .padding([2, 4]);
@@ -82,6 +88,8 @@ pub fn dropdown<'a>(
     nearest_neighbor: bool,
     sort_key: SortKey,
     sort_desc: bool,
+    playing: bool,
+    slideshow: &SlideshowConfig,
 ) -> Option<Element<'a, Message>> {
     let open = open_menu?;
 
@@ -121,12 +129,12 @@ pub fn dropdown<'a>(
         OpenMenu::File => {
             let panel = container(
                 column![
-                    item("Open…", Message::Open(OpenMessage::OpenFile)),
-                    item("Close", Message::Open(OpenMessage::CloseFile)),
+                    item("打开…", Message::Open(OpenMessage::OpenFile)),
+                    item("关闭", Message::Open(OpenMessage::CloseFile)),
                     rule::horizontal(1),
-                    item("Settings…", Message::Settings(SettingsMessage::Open)),
+                    item("设置…", Message::Settings(SettingsMessage::Open)),
                     rule::horizontal(1),
-                    item("Quit", Message::Open(OpenMessage::Quit)),
+                    item("退出", Message::Open(OpenMessage::Quit)),
                 ]
                 .width(160),
             )
@@ -157,7 +165,7 @@ pub fn dropdown<'a>(
             items.push(rule::horizontal(1).into());
             items.push(
                 checkable(
-                    "Nearest-neighbor zoom",
+                    "最近邻缩放",
                     nearest_neighbor,
                     Message::Toolbar(ToolbarMessage::ToggleNearestNeighbor),
                 )
@@ -192,7 +200,7 @@ pub fn dropdown<'a>(
             items.push(rule::horizontal(1).into());
             items.push(
                 checkable(
-                    "Descending",
+                    "降序",
                     sort_desc,
                     Message::Toolbar(ToolbarMessage::ToggleSortDirection),
                 )
@@ -223,22 +231,22 @@ pub fn dropdown<'a>(
 
             let panel = container(
                 column![
-                    toggle("Filmstrip", layout_vis.show_filmstrip, |_| {
+                    toggle("缩略图条", layout_vis.show_filmstrip, |_| {
                         Message::Toolbar(ToolbarMessage::ToggleFilmstrip)
                     }),
-                    toggle("Slider", layout_vis.show_slider, |_| {
+                    toggle("进度滑块", layout_vis.show_slider, |_| {
                         Message::Toolbar(ToolbarMessage::ToggleSlider)
                     }),
-                    toggle("Footer", layout_vis.show_footer, |_| {
+                    toggle("状态栏", layout_vis.show_footer, |_| {
                         Message::Toolbar(ToolbarMessage::ToggleFooter)
                     }),
-                    toggle("Info panel", layout_vis.show_info, |_| {
+                    toggle("信息面板", layout_vis.show_info, |_| {
                         Message::Viewer(ViewerMessage::ToggleInfo)
                     }),
-                    toggle("Checkerboard", layout_vis.show_checkerboard, |_| {
+                    toggle("棋盘格背景", layout_vis.show_checkerboard, |_| {
                         Message::Viewer(ViewerMessage::ToggleCheckerboard)
                     }),
-                    toggle("Light theme", light_theme, |_| {
+                    toggle("浅色主题", light_theme, |_| {
                         Message::Toolbar(ToolbarMessage::ToggleTheme)
                     }),
                 ]
@@ -248,12 +256,64 @@ pub fn dropdown<'a>(
             )
             .style(theme::panel);
 
-            // Position under the "Layout" tab.
+            // Position under the "布局" tab.
             let positioned = container(keep_open(panel.into())).padding(Padding {
                 top: 2.0,
                 right: 0.0,
                 bottom: 0.0,
                 left: 144.0,
+            });
+
+            Some(positioned.into())
+        }
+        OpenMenu::Playback => {
+            let mut items: Vec<Element<'a, Message>> = Vec::new();
+            items.push(
+                item(
+                    if playing { "暂停播放" } else { "开始播放" },
+                    Message::Toolbar(ToolbarMessage::SlideshowToggle),
+                )
+                .into(),
+            );
+            items.push(rule::horizontal(1).into());
+            items.push(
+                checkable(
+                    "随机播放",
+                    slideshow.random,
+                    Message::Toolbar(ToolbarMessage::SlideshowToggleRandom),
+                )
+                .into(),
+            );
+            items.push(
+                checkable(
+                    "循环播放",
+                    slideshow.looping,
+                    Message::Toolbar(ToolbarMessage::SlideshowToggleLoop),
+                )
+                .into(),
+            );
+            items.push(rule::horizontal(1).into());
+            for &secs in &[2u64, 3, 5, 10] {
+                items.push(
+                    checkable(
+                        &format!("每 {secs} 秒"),
+                        slideshow.interval_secs == secs,
+                        Message::Toolbar(ToolbarMessage::SlideshowSetInterval(secs)),
+                    )
+                    .into(),
+                );
+            }
+
+            let panel = container(column(items).spacing(1).width(180))
+                .padding(Padding::from(4))
+                .style(theme::panel);
+
+            // Position under the "播放" tab.
+            let positioned = container(keep_open(panel.into())).padding(Padding {
+                top: 2.0,
+                right: 0.0,
+                bottom: 0.0,
+                left: 192.0,
             });
 
             Some(positioned.into())
@@ -264,7 +324,7 @@ pub fn dropdown<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::{SortKey, ZoomMode};
+    use crate::config::{SlideshowConfig, SortKey, ZoomMode};
     use iced_test::simulator;
 
     fn vis() -> LayoutVisibility {
@@ -286,6 +346,8 @@ mod tests {
             false,
             SortKey::Name,
             true,
+            false,
+            &SlideshowConfig::default(),
         )
         .unwrap()
     }
@@ -293,7 +355,7 @@ mod tests {
     #[test]
     fn menu_bar_shows_every_tab() {
         let mut ui = simulator(menu_bar(None));
-        for tab in ["File", "Zoom", "Sort", "Layout"] {
+        for tab in ["文件", "缩放", "排序", "布局", "播放"] {
             assert!(ui.find(tab).is_ok(), "missing tab: {tab}");
         }
     }
@@ -308,7 +370,9 @@ mod tests {
                 false,
                 false,
                 SortKey::Name,
-                false
+                false,
+                false,
+                &SlideshowConfig::default(),
             )
             .is_none()
         );
@@ -317,21 +381,21 @@ mod tests {
     #[test]
     fn file_dropdown_lists_its_actions() {
         let mut ui = simulator(open(OpenMenu::File));
-        assert!(ui.find("Open…").is_ok());
-        assert!(ui.find("Settings…").is_ok());
-        assert!(ui.find("Quit").is_ok());
+        assert!(ui.find("打开…").is_ok());
+        assert!(ui.find("设置…").is_ok());
+        assert!(ui.find("退出").is_ok());
     }
 
     #[test]
     fn zoom_dropdown_offers_nearest_neighbor() {
         let mut ui = simulator(open(OpenMenu::Zoom));
-        assert!(ui.find("Nearest-neighbor zoom").is_ok());
+        assert!(ui.find("最近邻缩放").is_ok());
     }
 
     #[test]
     fn sort_dropdown_offers_descending() {
         let mut ui = simulator(open(OpenMenu::Sort));
-        assert!(ui.find("Descending").is_ok());
+        assert!(ui.find("降序").is_ok());
     }
 
     #[test]
@@ -344,7 +408,9 @@ mod tests {
                 true,
                 false,
                 SortKey::Name,
-                false
+                false,
+                false,
+                &SlideshowConfig::default(),
             )
             .is_some()
         );

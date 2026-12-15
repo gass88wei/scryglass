@@ -11,6 +11,9 @@ pub enum Message {
     ToggleReadOnly,
     ToggleConfirmDelete,
     ToggleMouseNav,
+    SetSlideshowInterval(u64),
+    ToggleSlideshowRandom,
+    ToggleSlideshowLoop,
     #[cfg(feature = "disk-thumbs")]
     ToggleDiskThumbs,
     #[cfg(feature = "video")]
@@ -77,7 +80,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     win,
                     shared,
                     ToastKind::Error,
-                    "No config location is available.".into(),
+                    "无法确定配置文件的位置。".into(),
                 );
             };
             // Ensure the file exists for the editor, writing the current settings
@@ -103,9 +106,9 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                 Ok(registered) => {
                     shared.associations_registered = registered;
                     let note = if registered {
-                        "Done. To make scryglass the default, pick it under Windows Settings > Default apps."
+                        "已完成。要设为默认程序，请在 Windows 设置 > 默认应用中选中 scryglass。"
                     } else {
-                        "scryglass no longer appears in the Open with menu."
+                        "scryglass 已从“打开方式”菜单中移除。"
                     };
                     push_toast(win, shared, ToastKind::Info, note.into())
                 }
@@ -113,7 +116,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     win,
                     shared,
                     ToastKind::Error,
-                    format!("Couldn't update: {e}"),
+                    format!("更新失败：{e}"),
                 ),
             }
         }
@@ -139,7 +142,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     win,
                     shared,
                     ToastKind::Info,
-                    "Thumbnail store cleared".into(),
+                    "缩略图缓存已清空".into(),
                 ),
             ])
         }
@@ -164,6 +167,14 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
             shared.config.standard.files.mouse_nav = !shared.config.standard.files.mouse_nav;
             save_config(win, shared)
         }
+
+        Message::SetSlideshowInterval(secs) => {
+            crate::app::slideshow::set_interval(win, shared, secs)
+        }
+
+        Message::ToggleSlideshowRandom => crate::app::slideshow::toggle_random(win, shared),
+
+        Message::ToggleSlideshowLoop => crate::app::slideshow::toggle_loop(win, shared),
 
         #[cfg(feature = "disk-thumbs")]
         Message::ToggleDiskThumbs => {

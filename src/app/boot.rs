@@ -91,8 +91,7 @@ pub fn boot(initial_path: Option<PathBuf>) -> (App, Task<Envelope>) {
                 &mut win,
                 &mut shared,
                 ToastKind::Error,
-                "The data folder next to scryglass isn't writable; \
-                 using the system config location instead."
+                "scryglass 旁边的 data 文件夹不可写，已改用系统配置位置。"
                     .into(),
             ),
         )
@@ -118,7 +117,7 @@ pub fn boot(initial_path: Option<PathBuf>) -> (App, Task<Envelope>) {
                     &mut win,
                     &mut shared,
                     ToastKind::Error,
-                    format!("Couldn't open {name}: no such file or folder"),
+                    format!("无法打开 {name}：文件或文件夹不存在"),
                 ),
             )
         }

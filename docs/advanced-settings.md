@@ -57,6 +57,14 @@ same values.
 | `loop` | bool | `false` | Loop playback. |
 | `hardware_decode` | bool | `true` | Use the GPU video decoder when available, falling back to software. |
 
+### Slideshow (`[standard.slideshow]`)
+
+| Key | Type | Default | Effect |
+|---|---|---|---|
+| `interval_secs` | integer | `5` | Seconds each still image (and any decode-error or loading fallback) stays before advancing, clamped to 1-60. Animated images and videos advance once one play-through finishes (animations stay at least 1 second). |
+| `random` | bool | `false` | Shuffle one round at a time without repeats, starting a fresh shuffled round after the last image. |
+| `loop` | bool | `true` | Wrap around after the last image of a round. Set to `false` to stop playback at the end. |
+
 ### Chrome visibility (`[standard.chrome]`)
 
 | Key | Type | Default | Effect |

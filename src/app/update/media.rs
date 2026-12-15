@@ -293,7 +293,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     win,
                     shared,
                     crate::components::toasts::ToastKind::Error,
-                    format!("Animation is too large to display ({}x{})", dims.0, dims.1),
+                    format!("动图过大，无法显示（{}x{}）", dims.0, dims.1),
                 )
             } else {
                 Task::none()
@@ -360,7 +360,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                 .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default();
-            let message = format!("{name}\n\n{err}");
+            let message = format!("{name}\n\n解码失败：{err}");
             viewer.failed_loads.insert(path.clone(), message.clone());
 
             if is_pending && let Some((index, _)) = pending {
@@ -657,7 +657,7 @@ pub(crate) fn update_anim(
     let is_first_frame = matches!(viewer.displayed, DisplayedImage::None)
         || (viewer.pending_since.is_some() && matches!(&anim_msg, AnimMessage::FrameAllocated(..)));
 
-    let (task, ready) = viewer.anim_player.update(anim_msg, viewer.nav.current());
+    let (task, ready, cycle_completed) = viewer.anim_player.update(anim_msg, viewer.nav.current());
 
     if let Some((w, h)) = ready {
         if is_first_frame && (!viewer.manual_zoom || zoom_mode != ZoomMode::LockZoomRatio) {
@@ -669,6 +669,10 @@ pub(crate) fn update_anim(
         };
         viewer.displayed_path = Some(viewer.nav.current().to_path_buf());
         viewer.pending_since = None;
+    }
+
+    if cycle_completed {
+        crate::app::slideshow::anim_cycle_completed(win);
     }
 
     // A pending move onto a GIF resolves once its decode lands.

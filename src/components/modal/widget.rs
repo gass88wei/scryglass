@@ -17,16 +17,16 @@ pub fn rename_input_id(window: iced::window::Id) -> iced::widget::Id {
 /// "Move to Recycle Bin?" confirmation.
 pub fn confirm_delete<'a>(file_name: &str) -> Element<'a, ModalMessage> {
     let card = column![
-        text("Move to Recycle Bin?").size(15),
+        text("移到回收站？").size(15),
         text(file_name.to_string())
             .size(13)
             .style(theme::secondary_text),
         row![
-            button(text("Delete").size(13))
+            button(text("删除").size(13))
                 .on_press(ModalMessage::ConfirmDeleteNow)
                 .padding([5, 14])
                 .style(button::danger),
-            button(text("Cancel").size(13))
+            button(text("取消").size(13))
                 .on_press(ModalMessage::Cancel)
                 .padding([5, 14])
                 .style(button::secondary),
@@ -46,7 +46,7 @@ pub fn rename_dialog<'a>(
     input: &str,
     warning: Option<&str>,
 ) -> Element<'a, ModalMessage> {
-    let field = text_input("File name", input)
+    let field = text_input("文件名", input)
         .id(rename_input_id(window))
         .on_input(ModalMessage::RenameInput)
         .on_submit(ModalMessage::CommitRename)
@@ -54,11 +54,11 @@ pub fn rename_dialog<'a>(
         .width(Length::Fixed(280.0));
 
     let buttons = row![
-        button(text("Rename").size(13))
+        button(text("重命名").size(13))
             .on_press(ModalMessage::CommitRename)
             .padding([5, 14])
             .style(button::primary),
-        button(text("Cancel").size(13))
+        button(text("取消").size(13))
             .on_press(ModalMessage::Cancel)
             .padding([5, 14])
             .style(button::secondary),
@@ -66,7 +66,7 @@ pub fn rename_dialog<'a>(
     .spacing(8);
 
     let mut items: Vec<Element<'a, ModalMessage>> =
-        vec![text("Rename").size(15).into(), field.into()];
+        vec![text("重命名").size(15).into(), field.into()];
     if let Some(w) = warning {
         items.push(
             text(w.to_string())
@@ -97,10 +97,10 @@ mod tests {
     #[test]
     fn confirm_delete_names_the_file_and_offers_choices() {
         let mut ui = simulator(confirm_delete("photo.jpg"));
-        assert!(ui.find("Move to Recycle Bin?").is_ok());
+        assert!(ui.find("移到回收站？").is_ok());
         assert!(ui.find("photo.jpg").is_ok());
-        assert!(ui.find("Delete").is_ok());
-        assert!(ui.find("Cancel").is_ok());
+        assert!(ui.find("删除").is_ok());
+        assert!(ui.find("取消").is_ok());
     }
 
     #[test]
@@ -108,7 +108,7 @@ mod tests {
         let window = iced::window::Id::unique();
         let _ = rename_input_id(window);
         let mut ui = simulator(rename_dialog(window, "photo.jpg", None));
-        assert!(ui.find("Cancel").is_ok());
+        assert!(ui.find("取消").is_ok());
     }
 
     #[test]
@@ -117,8 +117,8 @@ mod tests {
         let mut ui = simulator(rename_dialog(
             window,
             "photo.jpg",
-            Some("Saving as .jpg, but PNG"),
+            Some("扩展名为 .jpg，但内容实际是 PNG"),
         ));
-        assert!(ui.find("Saving as .jpg, but PNG").is_ok());
+        assert!(ui.find("扩展名为 .jpg，但内容实际是 PNG").is_ok());
     }
 }

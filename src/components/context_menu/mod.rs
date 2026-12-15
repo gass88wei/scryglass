@@ -42,8 +42,8 @@ pub(crate) fn view<'a>(win: &'a Window, shared: &'a Shared) -> Element<'a, AppMe
 pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) -> Task<AppMessage> {
     match message {
         Message::CopyImageFinished(result) => match result {
-            Ok(()) => push_toast(win, shared, ToastKind::Info, "Image copied".into()),
-            Err(e) => push_toast(win, shared, ToastKind::Error, format!("Couldn't copy: {e}")),
+            Ok(()) => push_toast(win, shared, ToastKind::Info, "已复制图片".into()),
+            Err(e) => push_toast(win, shared, ToastKind::Error, format!("复制失败：{e}")),
         },
 
         Message::Show => {
@@ -90,7 +90,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     win,
                     shared,
                     ToastKind::Info,
-                    "Image is still loading".into(),
+                    "图片仍在加载".into(),
                 );
             };
             Task::perform(
@@ -111,7 +111,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
             .discard();
             Task::batch([
                 copy,
-                push_toast(win, shared, ToastKind::Info, "File copied".to_string()),
+                push_toast(win, shared, ToastKind::Info, "已复制文件".to_string()),
             ])
         }
 
@@ -130,7 +130,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
             };
             Task::batch([
                 iced::clipboard::write(path_str),
-                push_toast(win, shared, ToastKind::Info, "Path copied".to_string()),
+                push_toast(win, shared, ToastKind::Info, "已复制路径".to_string()),
             ])
         }
 
@@ -147,7 +147,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                 .unwrap_or_default();
             Task::batch([
                 iced::clipboard::write(name),
-                push_toast(win, shared, ToastKind::Info, "Filename copied".to_string()),
+                push_toast(win, shared, ToastKind::Info, "已复制文件名".to_string()),
             ])
         }
 

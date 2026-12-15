@@ -25,6 +25,9 @@ pub enum Message {
     Rotate(u8),
     ToggleCheckerboard,
     ToggleHelp,
+    ToggleSlideshow,
+    ToggleSlideshowRandom,
+    SlideshowTick,
     Escape,
     DragStart,
     DragMove(iced::Point),
@@ -390,7 +393,7 @@ fn update_view(win: &mut Window, shared: &mut Shared, message: Message) -> Task<
                     win,
                     shared,
                     ToastKind::Info,
-                    "This image is too large to rotate.".into(),
+                    "图片过大，无法旋转。".into(),
                 );
             }
             let Some(viewer) = win.viewer_mut() else {
@@ -408,6 +411,9 @@ fn update_view(win: &mut Window, shared: &mut Shared, message: Message) -> Task<
             win.help_open = !win.help_open;
             Task::none()
         }
+        Message::ToggleSlideshow => crate::app::slideshow::toggle(win, shared),
+        Message::ToggleSlideshowRandom => crate::app::slideshow::toggle_random(win, shared),
+        Message::SlideshowTick => crate::app::slideshow::tick(win, shared),
         Message::ToggleInfo => {
             shared.config.standard.chrome.info = !shared.config.standard.chrome.info;
             recalc_viewport(win, shared);

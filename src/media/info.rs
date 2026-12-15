@@ -13,14 +13,14 @@ pub fn exif_fields(prefix: &[u8]) -> Vec<(String, String)> {
 
     // (label, tag) in the order they should appear.
     const FIELDS: &[(&str, Tag)] = &[
-        ("Camera make", Tag::Make),
-        ("Camera model", Tag::Model),
-        ("Lens", Tag::LensModel),
-        ("Exposure", Tag::ExposureTime),
-        ("Aperture", Tag::FNumber),
+        ("相机品牌", Tag::Make),
+        ("相机型号", Tag::Model),
+        ("镜头", Tag::LensModel),
+        ("曝光时间", Tag::ExposureTime),
+        ("光圈", Tag::FNumber),
         ("ISO", Tag::PhotographicSensitivity),
-        ("Focal length", Tag::FocalLength),
-        ("Taken", Tag::DateTimeOriginal),
+        ("焦距", Tag::FocalLength),
+        ("拍摄时间", Tag::DateTimeOriginal),
     ];
 
     let mut out: Vec<(String, String)> = FIELDS
@@ -50,7 +50,7 @@ pub fn exif_fields(prefix: &[u8]) -> Vec<(String, String)> {
         gps(Tag::GPSLatitude, Tag::GPSLatitudeRef),
         gps(Tag::GPSLongitude, Tag::GPSLongitudeRef),
     ) {
-        out.push(("Location".to_string(), format!("{lat}, {lon}")));
+        out.push(("位置".to_string(), format!("{lat}, {lon}")));
     }
 
     out

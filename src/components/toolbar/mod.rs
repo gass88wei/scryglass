@@ -6,6 +6,7 @@ pub enum Message {
     ToggleZoomMenu,
     ToggleLayoutMenu,
     ToggleSortMenu,
+    TogglePlaybackMenu,
     SetSortKey(SortKey),
     ToggleSortDirection,
     DismissOverlay,
@@ -16,6 +17,10 @@ pub enum Message {
     ToggleToolbar,
     ToggleTheme,
     ToggleNearestNeighbor,
+    SlideshowToggle,
+    SlideshowToggleRandom,
+    SlideshowToggleLoop,
+    SlideshowSetInterval(u64),
     /// No-op: swallows a click on a dropdown's surface so it doesn't dismiss.
     KeepMenuOpen,
 }
@@ -49,6 +54,8 @@ pub(crate) fn dropdown<'a>(win: &'a Window, shared: &'a Shared) -> Element<'a, A
         shared.config.standard.display.nearest_neighbor_zoom,
         shared.config.standard.display.sort_key,
         shared.config.standard.display.sort_desc,
+        win.viewer().is_some_and(|viewer| viewer.slideshow.playing),
+        &shared.config.standard.slideshow,
     ) {
         column![dropdown]
             .width(Length::Fill)
@@ -90,6 +97,14 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                 None
             } else {
                 Some(OpenMenu::Sort)
+            };
+            Task::none()
+        }
+        Message::TogglePlaybackMenu => {
+            win.open_menu = if win.open_menu == Some(OpenMenu::Playback) {
+                None
+            } else {
+                Some(OpenMenu::Playback)
             };
             Task::none()
         }
@@ -167,6 +182,12 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
             shared.config.standard.display.nearest_neighbor_zoom =
                 !shared.config.standard.display.nearest_neighbor_zoom;
             save_config(win, shared)
+        }
+        Message::SlideshowToggle => crate::app::slideshow::toggle(win, shared),
+        Message::SlideshowToggleRandom => crate::app::slideshow::toggle_random(win, shared),
+        Message::SlideshowToggleLoop => crate::app::slideshow::toggle_loop(win, shared),
+        Message::SlideshowSetInterval(secs) => {
+            crate::app::slideshow::set_interval(win, shared, secs)
         }
         Message::KeepMenuOpen => Task::none(),
     }

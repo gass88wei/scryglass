@@ -39,6 +39,8 @@ pub fn map_press(key: &Key, modifiers: Modifiers) -> Option<Message> {
             "r" if !ctrl => Some(Message::Viewer(ViewerMessage::Rotate(1))),
             "R" if !ctrl => Some(Message::Viewer(ViewerMessage::Rotate(3))),
             "?" => Some(Message::Viewer(ViewerMessage::ToggleHelp)),
+            "s" if !ctrl => Some(Message::Viewer(ViewerMessage::ToggleSlideshow)),
+            "S" if !ctrl => Some(Message::Viewer(ViewerMessage::ToggleSlideshowRandom)),
             "+" | "=" => Some(Message::Viewer(ViewerMessage::ZoomStep(1))),
             "-" => Some(Message::Viewer(ViewerMessage::ZoomStep(-1))),
             "0" if ctrl => Some(Message::Viewer(ViewerMessage::ResetZoom)),

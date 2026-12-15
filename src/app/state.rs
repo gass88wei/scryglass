@@ -7,6 +7,7 @@ use iced::time::Instant;
 use iced::widget::image::Handle;
 
 use crate::anim::AnimPlayer;
+use crate::app::slideshow::Slideshow;
 use crate::media::cache::ImageCache;
 use crate::media::pipeline::{Source, thumb_key};
 use crate::media::store::Lease;
@@ -227,6 +228,8 @@ pub struct Viewer {
     /// new order. Set when a folder or archive was opened rather than a
     /// specific file.
     pub resort_to_first: bool,
+    /// Slideshow autoplay state (playback flag, shuffled queue, timer).
+    pub slideshow: Slideshow,
     /// Resume point for the background thumbnail scan, so each completion
     /// continues where the walk left off instead of rescanning from the
     /// center (quadratic over the directory).
@@ -282,6 +285,7 @@ impl Viewer {
             rotation: 0,
             displayed_rotation: 0,
             video: VideoState::default(),
+            slideshow: Slideshow::default(),
             resort_to_first: false,
             thumb_scan: None,
         }

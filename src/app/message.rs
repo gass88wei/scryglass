@@ -108,6 +108,8 @@ pub fn is_modal_blocked(msg: &Message) -> bool {
                 | viewer::Message::ToggleFullscreen
                 | viewer::Message::ToggleInfo
                 | viewer::Message::ToggleHelp
+                | viewer::Message::ToggleSlideshow
+                | viewer::Message::ToggleSlideshowRandom
         ) | Message::VideoControls(
             video_controls::Message::PlayPause
                 | video_controls::Message::NudgeVolume(_)
@@ -167,6 +169,7 @@ fn is_passive_message(msg: &Message) -> bool {
                     | viewer::Message::CursorLeft
                     | viewer::Message::NextReleased
                     | viewer::Message::PrevReleased
+                    | viewer::Message::SlideshowTick
             )
     )
 }

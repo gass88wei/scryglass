@@ -65,13 +65,13 @@ pub enum DecodedMedia {
 #[derive(Debug, Clone, thiserror::Error)]
 pub enum MediaError {
     /// A newer navigation made this load irrelevant before it finished.
-    #[error("load cancelled")]
+    #[error("加载已取消")]
     Cancelled,
-    #[error("unsupported format")]
+    #[error("不支持的格式")]
     Unsupported,
-    #[error("could not read file: {0}")]
+    #[error("无法读取文件：{0}")]
     Read(String),
-    #[error("could not decode image: {0}")]
+    #[error("无法解码图片：{0}")]
     Decode(String),
 }
 

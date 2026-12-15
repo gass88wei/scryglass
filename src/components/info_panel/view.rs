@@ -41,7 +41,7 @@ pub fn info_panel<'a>(
         }
         Some([]) => {
             rows = rows.push(
-                text("No camera metadata")
+                text("无相机元数据")
                     .size(13)
                     .style(theme::secondary_text),
             );
@@ -65,7 +65,7 @@ mod tests {
     use iced_test::simulator;
 
     fn details() -> Vec<(String, String)> {
-        vec![("Dimensions".to_string(), "256 × 512 pixels".to_string())]
+        vec![("尺寸".to_string(), "256 × 512 pixels".to_string())]
     }
 
     #[test]
@@ -78,7 +78,7 @@ mod tests {
     #[test]
     fn notes_when_there_is_no_camera_metadata() {
         let mut ui = simulator(info_panel("photo.jpg", &details(), Some(&[])));
-        assert!(ui.find("No camera metadata").is_ok());
+        assert!(ui.find("无相机元数据").is_ok());
     }
 
     #[test]

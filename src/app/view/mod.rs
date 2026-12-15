@@ -74,7 +74,7 @@ mod tests {
         let (app, id) = into_app(empty_app());
         let mut ui = simulator(view(&app, id));
         assert!(
-            ui.find("Drop an image here to begin").is_ok(),
+            ui.find("把图片拖到这里开始").is_ok(),
             "the empty viewer should show the drop prompt"
         );
     }

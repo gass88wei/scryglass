@@ -210,7 +210,7 @@ fn config_invalid_toast(app: &mut App) -> Task<Envelope> {
             win,
             &mut app.shared,
             ToastKind::Error,
-            "config.toml has a syntax error; keeping the current settings.".into(),
+            "config.toml 存在语法错误，已保留当前设置。".into(),
         ),
     )
 }

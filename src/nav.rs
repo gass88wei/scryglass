@@ -6,11 +6,11 @@ use crate::config::{AppConfig, SortKey};
 
 #[derive(Debug, thiserror::Error)]
 pub enum NavError {
-    #[error("directory contains no supported images")]
+    #[error("目录中没有支持的图片")]
     EmptyDirectory,
-    #[error("start file not found in directory listing")]
+    #[error("起始文件不在目录列表中")]
     StartFileNotFound,
-    #[error("I/O error scanning directory: {0}")]
+    #[error("扫描目录时发生 I/O 错误：{0}")]
     Io(#[from] std::io::Error),
 }
 

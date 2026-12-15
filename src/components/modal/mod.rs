@@ -92,7 +92,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     win,
                     shared,
                     ToastKind::Error,
-                    format!("Couldn't delete: {e}"),
+                    format!("删除失败：{e}"),
                 )
             }
             Ok(()) => {
@@ -111,12 +111,12 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                 if !viewer.nav.remove(&path) {
                     win.session = Session::Empty;
                     let toast =
-                        push_toast(win, shared, ToastKind::Info, "Moved to Recycle Bin".into());
+                        push_toast(win, shared, ToastKind::Info, "已移到回收站".into());
                     return Task::batch([purge, toast]);
                 }
                 let cursor = viewer.nav.cursor();
                 let nav = complete_navigation(win, shared, cursor, true);
-                let toast = push_toast(win, shared, ToastKind::Info, "Moved to Recycle Bin".into());
+                let toast = push_toast(win, shared, ToastKind::Info, "已移到回收站".into());
                 Task::batch([purge, nav, toast])
             }
         },
@@ -171,7 +171,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     win,
                     shared,
                     ToastKind::Error,
-                    "a file with that name already exists".to_string(),
+                    "已存在同名文件".to_string(),
                 );
             }
             // Renaming the open video means FFmpeg is holding its file handle,
@@ -196,7 +196,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     win,
                     shared,
                     ToastKind::Error,
-                    format!("Couldn't rename: {e}"),
+                    format!("重命名失败：{e}"),
                 )
             }
             Ok(()) => {
@@ -371,7 +371,7 @@ fn rename_warning(name: &str, format: crate::media::FileFormat) -> Option<String
         return None;
     }
     Some(format!(
-        "Saving as .{ext}, but the contents are {}.",
+        "扩展名为 .{ext}，但内容实际是 {}。",
         format.label
     ))
 }
@@ -426,7 +426,7 @@ mod tests {
         };
         assert_eq!(
             rename_warning("clip.png", mp4),
-            Some("Saving as .png, but the contents are MP4.".to_string())
+            Some("扩展名为 .png，但内容实际是 MP4。".to_string())
         );
         assert!(rename_warning("clip.mp4", mp4).is_none());
     }

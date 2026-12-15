@@ -92,7 +92,7 @@ pub(crate) fn view<'a>(win: &'a Window, shared: &'a Shared) -> Element<'a, Messa
                         .unwrap_or_default();
                     let details: Vec<(String, String)> = vec![
                         (
-                            "Dimensions".to_string(),
+                            "尺寸".to_string(),
                             viewer
                                 .displayed
                                 .original_size()
@@ -100,10 +100,10 @@ pub(crate) fn view<'a>(win: &'a Window, shared: &'a Shared) -> Element<'a, Messa
                                 .unwrap_or_else(|| "…".to_string()),
                         ),
                         (
-                            "File size".to_string(),
+                            "文件大小".to_string(),
                             ui::file_size_label(viewer.current_file_size),
                         ),
-                        ("Position".to_string(), viewer.nav.position_label()),
+                        ("位置".to_string(), viewer.nav.position_label()),
                     ];
                     let exif = viewer
                         .exif
@@ -150,6 +150,7 @@ pub(crate) fn view<'a>(win: &'a Window, shared: &'a Shared) -> Element<'a, Messa
                         &zoom,
                         &viewer.nav.position_label(),
                         loading,
+                        viewer.slideshow.playing,
                     );
                     col = col.push(footer);
                 }

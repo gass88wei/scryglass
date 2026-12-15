@@ -140,7 +140,7 @@ fn tick_frame(win: &mut Window, shared: &mut Shared) -> Task<Message> {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let message = format!("{name}\n\n{err}");
+        let message = format!("{name}\n\n解码失败：{err}");
         viewer.failed_loads.insert(path.clone(), message.clone());
         viewer.displayed = DisplayedImage::Error { message };
         viewer.displayed_path = Some(path);
@@ -149,19 +149,31 @@ fn tick_frame(win: &mut Window, shared: &mut Shared) -> Task<Message> {
         return Task::none();
     }
 
-    let Some(frame) = session.poll() else {
+    let polled = session.poll();
+    if polled.is_none() {
         // Only a session with nothing left to show is finished, since
         // queued frames still drain through poll() above.
+        let mut finish_slideshow = false;
         if session.finished() {
-            // Only a session that showed a frame may reopen. A zero-frame
-            // session (a failure the error slot missed) would respawn its
-            // decode pipeline every tick.
-            if session.looping() && session.showed_frame() {
+            // During a slideshow, finishing one play-through moves on instead
+            // of looping or pausing.
+            if viewer.slideshow.playing && session.showed_frame() {
+                finish_slideshow = true;
+            } else if session.looping() && session.showed_frame() {
+                // Only a session that showed a frame may reopen. A zero-frame
+                // session (a failure the error slot missed) would respawn its
+                // decode pipeline every tick.
                 viewer.video.session = Some(session.reopen_at(std::time::Duration::ZERO));
             } else if session.playing {
                 session.pause();
             }
         }
+        if finish_slideshow {
+            return super::slideshow::video_finished(win, shared);
+        }
+        return Task::none();
+    }
+    let Some(frame) = polled else {
         return Task::none();
     };
 
@@ -191,7 +203,10 @@ pub(crate) fn extracted(
 ) -> Task<Message> {
     let video_volume = shared.config.standard.video.volume;
     let video_muted = shared.config.standard.video.muted;
-    let video_loop = shared.config.standard.video.looping;
+    let video_loop = shared.config.standard.video.looping
+        && !win
+            .viewer()
+            .is_some_and(|viewer| viewer.slideshow.playing);
     let hardware = shared.config.standard.video.hardware_decode;
     let minimized = win.minimized;
     let focused = win.focused;
@@ -216,7 +231,7 @@ pub(crate) fn extracted(
                 win,
                 shared,
                 ToastKind::Error,
-                format!("Couldn't play video: {e}"),
+                format!("无法播放视频：{e}"),
             )
         }
         Ok(temp) => {

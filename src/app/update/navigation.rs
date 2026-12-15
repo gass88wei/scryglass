@@ -227,10 +227,10 @@ fn unsupported_file_message(path: &Path) -> Option<String> {
     match path.extension().and_then(|e| e.to_str()) {
         Some(ext) if AppConfig::is_supported_extension(ext) => None,
         Some(ext) => Some(format!(
-            "unsupported file type (.{})",
+            "不支持的文件类型（.{}）",
             ext.to_ascii_lowercase()
         )),
-        None => Some(String::from("unsupported file type")),
+        None => Some(String::from("不支持的文件类型")),
     }
 }
 
@@ -278,7 +278,7 @@ pub(crate) fn open_path(path: PathBuf) -> Task<Message> {
                     None => (
                         dir,
                         opened_dir,
-                        Err(String::from("directory contains no supported images")),
+                        Err(String::from("目录中没有支持的图片")),
                     ),
                 },
                 Err(e) => (start.unwrap_or(dir), opened_dir, Err(e.to_string())),
@@ -495,12 +495,13 @@ pub(crate) fn complete_navigation(
     let show_filmstrip = shared.config.standard.chrome.filmstrip;
     let video_volume = shared.config.standard.video.volume;
     let video_muted = shared.config.standard.video.muted;
-    let video_loop = shared.config.standard.video.looping;
+    let configured_video_loop = shared.config.standard.video.looping;
     let hardware = shared.config.standard.video.hardware_decode;
     let pipeline = shared.pipeline.clone();
     let Some(viewer) = win.viewer_mut() else {
         return Task::none();
     };
+    let video_loop = crate::app::slideshow::video_should_loop(viewer, configured_video_loop);
 
     viewer.nav.set_cursor(target_index);
 
@@ -692,11 +693,11 @@ mod tests {
     #[test]
     fn unsupported_files_report_their_type() {
         let msg = unsupported_file_message(Path::new("notes.txt")).unwrap();
-        assert!(msg.contains("unsupported"));
+        assert!(msg.contains("不支持"));
         assert!(msg.contains("txt"));
         assert_eq!(
             unsupported_file_message(Path::new("READ.TXT")).as_deref(),
-            Some("unsupported file type (.txt)")
+            Some("不支持的文件类型（.txt）")
         );
     }
 

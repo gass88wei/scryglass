@@ -94,7 +94,7 @@ pub fn image_display(
 /// Render the empty/waiting state drop prompt.
 pub fn drop_prompt<'a>() -> Element<'a, Message> {
     center(
-        text("Drop an image here to begin")
+        text("把图片拖到这里开始")
             .size(24)
             .width(Length::Fill)
             .center()
@@ -139,7 +139,7 @@ mod tests {
     fn drop_prompt_invites_the_user() {
         use iced_test::simulator;
         let mut ui = simulator(super::drop_prompt());
-        assert!(ui.find("Drop an image here to begin").is_ok());
+        assert!(ui.find("把图片拖到这里开始").is_ok());
     }
 
     #[test]

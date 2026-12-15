@@ -39,7 +39,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
             win.opening_since = None;
             match Nav::new(files, &start_file) {
                 Ok(nav) => open_viewer(win, shared, nav, Source::Fs, opened_dir),
-                Err(e) => push_toast(win, shared, ToastKind::Error, format!("Couldn't open: {e}")),
+                Err(e) => push_toast(win, shared, ToastKind::Error, format!("无法打开：{e}")),
             }
         }
 
@@ -49,7 +49,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                 win,
                 shared,
                 ToastKind::Error,
-                format!("Couldn't open: {err}"),
+                format!("无法打开：{err}"),
             )
         }
 
@@ -64,7 +64,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                     shared,
                     ToastKind::Error,
                     format!(
-                        "{}: archive contains no supported images",
+                        "{}：压缩包中没有支持的图片",
                         archive_path
                             .file_name()
                             .map(|n| n.to_string_lossy().into_owned())
@@ -80,7 +80,7 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                 win,
                 shared,
                 ToastKind::Error,
-                format!("Couldn't open archive: {err}"),
+                format!("无法打开压缩包：{err}"),
             )
         }
 
@@ -94,11 +94,11 @@ pub(crate) fn update(win: &mut Window, shared: &mut Shared, message: Message) ->
                 async move {
                     let handle = rfd::AsyncFileDialog::new()
                         .add_filter(
-                            "Images",
+                            "图片",
                             &extensions.iter().map(|s| s.as_str()).collect::<Vec<_>>(),
                         )
                         .add_filter(
-                            "Archives",
+                            "压缩包",
                             &["zip", "cbz", "tar", "gz", "tgz", "7z", "cb7", "rar", "cbr"],
                         )
                         .pick_file()

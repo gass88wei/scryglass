@@ -21,6 +21,7 @@ pub(crate) mod measure;
 mod message;
 mod shortcuts;
 pub mod state;
+pub(crate) mod slideshow;
 mod subscription;
 #[cfg(test)]
 pub(crate) mod test_support;

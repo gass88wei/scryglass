@@ -79,7 +79,7 @@ pub fn context_menu<'a>(
     };
 
     let toolbar_toggle: Element<'a, Message> = toggler(show_toolbar)
-        .label("Toolbar")
+        .label("工具栏")
         .on_toggle(|_| Message::Toolbar(ToolbarMessage::ToggleToolbar))
         .size(14)
         .text_size(13)
@@ -92,33 +92,33 @@ pub fn context_menu<'a>(
         rule::horizontal(1),
         item(
             icons::image,
-            "Copy image",
+            "复制图片",
             Message::ContextMenu(ContextMenuMessage::CopyImage),
         ),
         item(
             icons::file_earmark,
-            "Copy file",
+            "复制文件",
             Message::ContextMenu(ContextMenuMessage::CopyFile),
         ),
         item(
             icons::clipboard,
-            "Copy file path",
+            "复制文件路径",
             Message::ContextMenu(ContextMenuMessage::CopyFilePath),
         ),
         item(
             icons::file_earmark,
-            "Copy filename",
+            "复制文件名",
             Message::ContextMenu(ContextMenuMessage::CopyFilename),
         ),
         rule::horizontal(1),
         item(
             icons::folder,
-            "Open image location",
+            "打开图片所在位置",
             Message::ContextMenu(ContextMenuMessage::OpenImageLocation),
         ),
         item(
             icons::info_circle,
-            "Image properties",
+            "图片属性",
             Message::ContextMenu(ContextMenuMessage::ImageProperties),
         ),
     ]
@@ -130,12 +130,12 @@ pub fn context_menu<'a>(
             .push(rule::horizontal(1))
             .push(item(
                 icons::pencil_square,
-                "Rename",
+                "重命名",
                 Message::Modal(ModalMessage::RequestRename),
             ))
             .push(item(
                 icons::trash,
-                "Delete",
+                "删除",
                 Message::Modal(ModalMessage::RequestDelete),
             ));
     }
@@ -221,19 +221,19 @@ mod tests {
     fn lists_the_copy_and_location_actions() {
         use iced_test::simulator;
         let mut ui = simulator(context_menu(Point::new(10.0, 10.0), true, false));
-        assert!(ui.find("Copy image").is_ok());
-        assert!(ui.find("Copy file path").is_ok());
-        assert!(ui.find("Open image location").is_ok());
-        assert!(ui.find("Image properties").is_ok());
+        assert!(ui.find("复制图片").is_ok());
+        assert!(ui.find("复制文件路径").is_ok());
+        assert!(ui.find("打开图片所在位置").is_ok());
+        assert!(ui.find("图片属性").is_ok());
     }
 
     #[test]
     fn shows_modify_actions_only_when_allowed() {
         use iced_test::simulator;
         let mut with = simulator(context_menu(Point::new(0.0, 0.0), true, true));
-        assert!(with.find("Rename").is_ok());
-        assert!(with.find("Delete").is_ok());
+        assert!(with.find("重命名").is_ok());
+        assert!(with.find("删除").is_ok());
         let mut without = simulator(context_menu(Point::new(0.0, 0.0), true, false));
-        assert!(without.find("Rename").is_err());
+        assert!(without.find("重命名").is_err());
     }
 }

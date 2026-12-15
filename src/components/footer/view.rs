@@ -16,6 +16,7 @@ pub fn footer<'a>(
     zoom: &str,
     position: &str,
     loading: Option<Duration>,
+    playing: bool,
 ) -> Element<'a, Message> {
     use crate::ui::icons;
 
@@ -59,7 +60,20 @@ pub fn footer<'a>(
         None => space::horizontal().width(Length::Fixed(14.0)).into(),
     };
 
+    let playing_item: Element<'a, Message> = if playing {
+        row![
+            icons::play_fill().size(12),
+            text("自动播放").size(12).style(theme::accent_text),
+        ]
+        .spacing(4)
+        .align_y(Alignment::Center)
+        .into()
+    } else {
+        space::horizontal().width(Length::Fixed(0.0)).into()
+    };
+
     let bar = row![
+        playing_item,
         dimensions_item,
         file_size_item,
         space::horizontal(),
@@ -85,7 +99,7 @@ mod tests {
 
     #[test]
     fn shows_the_zoom_readout() {
-        let mut ui = simulator(footer("256 × 512 pixels", "1.2 MB", "100%", "3 / 10", None));
+        let mut ui = simulator(footer("256 × 512 pixels", "1.2 MB", "100%", "3 / 10", None, false));
         assert!(ui.find("100%").is_ok());
     }
 
@@ -97,7 +111,21 @@ mod tests {
             "50%",
             "1 / 1",
             Some(Duration::from_millis(500)),
+            true,
         ));
         assert!(ui.find("50%").is_ok());
+    }
+
+    #[test]
+    fn shows_an_autoplay_indicator_while_playing() {
+        let mut ui = simulator(footer(
+            "…",
+            "…",
+            "100%",
+            "1 / 2",
+            None,
+            true,
+        ));
+        assert!(ui.find("自动播放").is_ok());
     }
 }

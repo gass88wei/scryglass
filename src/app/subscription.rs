@@ -134,6 +134,16 @@ fn window_subscriptions(
             subs.push(iced::time::every(delay).map(|_| Message::Anim(AnimMessage::Tick)));
         }
 
+        // Slideshow deadline poll. It only exists while playing and nothing
+        // is blocking playback (modal, help, minimized); stopping the tick is
+        // how those states pause the countdown.
+        if viewer.slideshow.playing && !win.minimized && win.modal.is_none() && !win.help_open {
+            subs.push(
+                iced::time::every(crate::app::slideshow::TICK_INTERVAL)
+                    .map(|_| Message::Viewer(ViewerMessage::SlideshowTick)),
+            );
+        }
+
         // A playing window is paced by the app-level shared tick. A paused
         // session drives no ticks, except a slow timer that keeps the
         // control fade moving and drains any late frame, but only while

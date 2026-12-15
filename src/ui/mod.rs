@@ -59,7 +59,7 @@ pub fn overlay_card<'a, M: Clone + 'a>(
 
 /// Format image dimensions for display (e.g. "256 × 512 pixels").
 pub fn format_dimensions(width: u32, height: u32) -> String {
-    format!("{width} × {height} pixels")
+    format!("{width} × {height} 像素")
 }
 
 /// Format a byte count into a human-readable size string.

@@ -46,7 +46,7 @@ pub fn settings<'a>(
 
     let mut rows = column![
         row![
-            text("Settings").size(16),
+            text("设置").size(16),
             button(container(crate::ui::icons::question_circle().size(16)).center(Length::Fill),)
                 .on_press(SettingsMessage::ShowHelp)
                 .width(Length::Fixed(26.0))
@@ -57,41 +57,68 @@ pub fn settings<'a>(
         .spacing(8)
         .align_y(iced::Alignment::Center),
         switch(
-            "Read-only mode (no delete or rename)",
+            "只读模式（禁止删除和重命名）",
             config.standard.files.read_only,
             true,
             |_| SettingsMessage::ToggleReadOnly
         ),
         // Useless while read-only blocks deletion outright, so grey it out then.
         switch(
-            "Confirm before deleting",
+            "删除前确认",
             config.standard.files.confirm_delete,
             !config.standard.files.read_only,
             |_| SettingsMessage::ToggleConfirmDelete,
         ),
         switch(
-            "Mouse edge navigation",
+            "鼠标边缘翻页",
             config.standard.files.mouse_nav,
             true,
             |_| { SettingsMessage::ToggleMouseNav }
         ),
         rule::horizontal(1),
         stepper(
-            "Prefetch depth",
+            "预加载深度",
             depth.to_string(),
             (depth > 0).then(|| SettingsMessage::SetPrefetchDepth(depth - 1)),
             (depth < 10).then(|| SettingsMessage::SetPrefetchDepth(depth + 1)),
         ),
+        rule::horizontal(1),
     ]
     .spacing(10)
     .padding(18)
     .width(Length::Fixed(360.0));
 
+    let interval = config
+        .standard
+        .slideshow
+        .interval_secs
+        .clamp(crate::app::slideshow::INTERVAL_MIN, crate::app::slideshow::INTERVAL_MAX);
+    rows = rows.push(stepper(
+        "自动播放间隔",
+        format!("{interval} 秒"),
+        (interval > crate::app::slideshow::INTERVAL_MIN)
+            .then(|| SettingsMessage::SetSlideshowInterval(interval - 1)),
+        (interval < crate::app::slideshow::INTERVAL_MAX)
+            .then(|| SettingsMessage::SetSlideshowInterval(interval + 1)),
+    ));
+    rows = rows.push(switch(
+        "随机播放（每轮洗牌不重复）",
+        config.standard.slideshow.random,
+        true,
+        |_| SettingsMessage::ToggleSlideshowRandom,
+    ));
+    rows = rows.push(switch(
+        "循环播放（播完从头继续）",
+        config.standard.slideshow.looping,
+        true,
+        |_| SettingsMessage::ToggleSlideshowLoop,
+    ));
+
     #[cfg(feature = "disk-thumbs")]
     {
         rows = rows.push(rule::horizontal(1));
         rows = rows.push(switch(
-            "Persistent thumbnails",
+            "持久化缩略图",
             config.standard.browsing.disk_thumbs,
             true,
             |_| SettingsMessage::ToggleDiskThumbs,
@@ -101,10 +128,10 @@ pub fn settings<'a>(
             .unwrap_or_else(|| "…".to_string());
         rows = rows.push(
             row![
-                text(format!("Thumbnail store: {size_label}"))
+                text(format!("缩略图缓存：{size_label}"))
                     .size(13)
                     .width(Length::Fill),
-                button(text("Clear").size(13))
+                button(text("清空").size(13))
                     .on_press(SettingsMessage::ClearDiskThumbs)
                     .padding([3, 12])
                     .style(button::secondary),
@@ -117,7 +144,7 @@ pub fn settings<'a>(
     {
         rows = rows.push(rule::horizontal(1));
         rows = rows.push(switch(
-            "Hardware video decode",
+            "硬件视频解码",
             config.standard.video.hardware_decode,
             true,
             |_| SettingsMessage::ToggleHardwareDecode,
@@ -127,9 +154,9 @@ pub fn settings<'a>(
     // Windows "Open with" needs a one-time per-user registration.
     if cfg!(target_os = "windows") {
         let (caption, action) = if associations_registered {
-            ("scryglass is in the Open with menu for images", "Remove")
+            ("scryglass 已加入图片的“打开方式”菜单", "移除")
         } else {
-            ("Offer scryglass when opening images", "Set up")
+            ("在打开图片时提供 scryglass", "设置")
         };
         rows = rows.push(rule::horizontal(1));
         rows = rows.push(
@@ -146,7 +173,7 @@ pub fn settings<'a>(
 
     rows = rows.push(rule::horizontal(1));
     rows = rows.push(
-        button(text("Advanced settings").size(12))
+        button(text("高级设置").size(12))
             .on_press(SettingsMessage::OpenAdvanced)
             .padding([2, 6])
             .style(theme::link_button),
@@ -175,7 +202,7 @@ fn update_section<'a>(
     use crate::update_check::UpdateStatus;
 
     let checking = matches!(status, Some(UpdateStatus::Checking));
-    let check = button(text("Check for updates").size(13))
+    let check = button(text("检查更新").size(13))
         // Disabled mid-check so a double press can't fire two requests.
         .on_press_maybe((!checking).then_some(SettingsMessage::CheckForUpdates))
         .padding([3, 12])
@@ -185,13 +212,13 @@ fn update_section<'a>(
         return check.into();
     };
     let result: Element<'a, SettingsMessage> = match status {
-        UpdateStatus::Checking => text("Checking…")
+        UpdateStatus::Checking => text("正在检查…")
             .size(13)
             .style(theme::secondary_text)
             .into(),
         UpdateStatus::UpToDate => row![
             icons::check_lg().size(13).style(theme::success_text),
-            text("Up to date").size(13).style(theme::success_text),
+            text("已是最新版本").size(13).style(theme::success_text),
         ]
         .spacing(5)
         .align_y(iced::Alignment::Center)
@@ -199,7 +226,7 @@ fn update_section<'a>(
         UpdateStatus::Available { version, url } => button(
             row![
                 icons::arrow_repeat().size(13),
-                text(format!("v{version} available")).size(13),
+                text(format!("发现新版本 v{version}")).size(13),
             ]
             .spacing(5)
             .align_y(iced::Alignment::Center),
@@ -208,7 +235,7 @@ fn update_section<'a>(
         .padding([2, 6])
         .style(theme::link_button)
         .into(),
-        UpdateStatus::Failed => text("Couldn't check for updates")
+        UpdateStatus::Failed => text("检查更新失败")
             .size(13)
             .style(theme::secondary_text)
             .into(),
@@ -241,8 +268,8 @@ mod tests {
     #[test]
     fn renders_title_and_steppers() {
         let mut ui = simulator(card(None));
-        assert!(ui.find("Settings").is_ok());
-        assert!(ui.find("Prefetch depth").is_ok());
+        assert!(ui.find("设置").is_ok());
+        assert!(ui.find("预加载深度").is_ok());
     }
 
     // Toggler labels aren't surfaced to `find`, so the disk-thumbs section is
@@ -251,14 +278,14 @@ mod tests {
     #[test]
     fn shows_the_thumbnail_store_when_enabled() {
         let mut ui = simulator(card(Some(2048)));
-        assert!(ui.find("Thumbnail store: 2.0 KB").is_ok());
+        assert!(ui.find("缩略图缓存：2.0 KB").is_ok());
     }
 
     #[cfg(not(feature = "disk-thumbs"))]
     #[test]
     fn hides_the_thumbnail_store_when_disabled() {
         let mut ui = simulator(card(Some(2048)));
-        assert!(ui.find("Thumbnail store: 2.0 KB").is_err());
+        assert!(ui.find("缩略图缓存：2.0 KB").is_err());
     }
 
     #[cfg(feature = "update-check")]
@@ -269,7 +296,7 @@ mod tests {
             ui.find(concat!("scryglass v", env!("CARGO_PKG_VERSION")))
                 .is_ok()
         );
-        assert!(ui.find("Check for updates").is_ok());
+        assert!(ui.find("检查更新").is_ok());
     }
 
     #[cfg(feature = "update-check")]
@@ -281,6 +308,6 @@ mod tests {
             url: "https://example/release".into(),
         };
         let mut ui = simulator(settings(&AppConfig::default(), None, false, Some(&status)));
-        assert!(ui.find("v9.9.9 available").is_ok());
+        assert!(ui.find("发现新版本 v9.9.9").is_ok());
     }
 }
