@@ -80,17 +80,30 @@ pub fn menu_bar<'a>(open_menu: Option<OpenMenu>) -> Element<'a, Message> {
 /// This is meant to be layered ON TOP of the content via a `Stack`.
 ///
 /// Returns `None` if no menu is open.
-pub fn dropdown<'a>(
-    open_menu: Option<OpenMenu>,
-    current_zoom_mode: ZoomMode,
-    layout_vis: LayoutVisibility,
-    light_theme: bool,
-    nearest_neighbor: bool,
-    sort_key: SortKey,
-    sort_desc: bool,
-    playing: bool,
-    slideshow: &SlideshowConfig,
-) -> Option<Element<'a, Message>> {
+pub struct DropdownState<'a> {
+    pub open_menu: Option<OpenMenu>,
+    pub current_zoom_mode: ZoomMode,
+    pub layout_vis: LayoutVisibility,
+    pub light_theme: bool,
+    pub nearest_neighbor: bool,
+    pub sort_key: SortKey,
+    pub sort_desc: bool,
+    pub playing: bool,
+    pub slideshow: &'a SlideshowConfig,
+}
+
+pub fn dropdown<'a>(state: DropdownState<'_>) -> Option<Element<'a, Message>> {
+    let DropdownState {
+        open_menu,
+        current_zoom_mode,
+        layout_vis,
+        light_theme,
+        nearest_neighbor,
+        sort_key,
+        sort_desc,
+        playing,
+        slideshow,
+    } = state;
     let open = open_menu?;
 
     let keep_open = |panel: Element<'a, Message>| -> Element<'a, Message> {
@@ -338,17 +351,17 @@ mod tests {
     }
 
     fn open(menu: OpenMenu) -> Element<'static, Message> {
-        dropdown(
-            Some(menu),
-            ZoomMode::Auto,
-            vis(),
-            false,
-            false,
-            SortKey::Name,
-            true,
-            false,
-            &SlideshowConfig::default(),
-        )
+        dropdown(DropdownState {
+            open_menu: Some(menu),
+            current_zoom_mode: ZoomMode::Auto,
+            layout_vis: vis(),
+            light_theme: false,
+            nearest_neighbor: false,
+            sort_key: SortKey::Name,
+            sort_desc: true,
+            playing: false,
+            slideshow: &SlideshowConfig::default(),
+        })
         .unwrap()
     }
 
@@ -363,17 +376,17 @@ mod tests {
     #[test]
     fn no_dropdown_without_an_open_menu() {
         assert!(
-            dropdown(
-                None,
-                ZoomMode::Auto,
-                vis(),
-                false,
-                false,
-                SortKey::Name,
-                false,
-                false,
-                &SlideshowConfig::default(),
-            )
+            dropdown(DropdownState {
+                open_menu: None,
+                current_zoom_mode: ZoomMode::Auto,
+                layout_vis: vis(),
+                light_theme: false,
+                nearest_neighbor: false,
+                sort_key: SortKey::Name,
+                sort_desc: false,
+                playing: false,
+                slideshow: &SlideshowConfig::default(),
+            })
             .is_none()
         );
     }
@@ -401,17 +414,17 @@ mod tests {
     #[test]
     fn layout_dropdown_builds() {
         assert!(
-            dropdown(
-                Some(OpenMenu::Layout),
-                ZoomMode::Auto,
-                vis(),
-                true,
-                false,
-                SortKey::Name,
-                false,
-                false,
-                &SlideshowConfig::default(),
-            )
+            dropdown(DropdownState {
+                open_menu: Some(OpenMenu::Layout),
+                current_zoom_mode: ZoomMode::Auto,
+                layout_vis: vis(),
+                light_theme: true,
+                nearest_neighbor: false,
+                sort_key: SortKey::Name,
+                sort_desc: false,
+                playing: false,
+                slideshow: &SlideshowConfig::default(),
+            })
             .is_some()
         );
     }

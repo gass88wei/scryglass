@@ -46,17 +46,17 @@ pub(crate) fn dropdown<'a>(win: &'a Window, shared: &'a Shared) -> Element<'a, A
         show_checkerboard: shared.config.standard.display.checkerboard,
     };
 
-    if let Some(dropdown) = widget::dropdown(
-        win.open_menu,
-        shared.config.standard.display.zoom_mode,
+    if let Some(dropdown) = widget::dropdown(widget::DropdownState {
+        open_menu: win.open_menu,
+        current_zoom_mode: shared.config.standard.display.zoom_mode,
         layout_vis,
-        shared.config.standard.display.theme == ThemeChoice::Light,
-        shared.config.standard.display.nearest_neighbor_zoom,
-        shared.config.standard.display.sort_key,
-        shared.config.standard.display.sort_desc,
-        win.viewer().is_some_and(|viewer| viewer.slideshow.playing),
-        &shared.config.standard.slideshow,
-    ) {
+        light_theme: shared.config.standard.display.theme == ThemeChoice::Light,
+        nearest_neighbor: shared.config.standard.display.nearest_neighbor_zoom,
+        sort_key: shared.config.standard.display.sort_key,
+        sort_desc: shared.config.standard.display.sort_desc,
+        playing: win.viewer().is_some_and(|viewer| viewer.slideshow.playing),
+        slideshow: &shared.config.standard.slideshow,
+    }) {
         column![dropdown]
             .width(Length::Fill)
             .height(Length::Fill)
