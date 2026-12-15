@@ -474,7 +474,7 @@ fn random_state() -> u64 {
     hasher.finish() | 1
 }
 
-fn next_random(state: &mut u64) -> u64 {
+fn next_u64(state: &mut u64) -> u64 {
     let mut x = *state;
     x ^= x >> 12;
     x ^= x << 25;
@@ -487,7 +487,7 @@ fn rng_below(state: &mut u64, bound: usize) -> usize {
     if bound <= 1 {
         0
     } else {
-        (next_random(state) as usize) % bound
+        (next_u64(state) as usize) % bound
     }
 }
 

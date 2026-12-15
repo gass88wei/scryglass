@@ -169,7 +169,7 @@ fn tick_frame(win: &mut Window, shared: &mut Shared) -> Task<Message> {
             }
         }
         if finish_slideshow {
-            return super::slideshow::video_finished(win, shared);
+            return crate::app::slideshow::video_finished(win, shared);
         }
         return Task::none();
     }
